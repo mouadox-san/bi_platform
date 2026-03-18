@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% block title %}Delete Source{% endblock %}
+{% block extra_head %}
+<style>
+.danger-wrap { max-width: 460px; margin: 4rem auto; text-align: center; }
+.danger-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.7; }
+.danger-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,77,109,0.25);
+    border-radius: 12px;
+    padding: 2rem;
+}
+.danger-card h3 { font-family: var(--mono); font-size: 1rem; margin-bottom: 0.5rem; }
+.danger-card p { font-size: 0.85rem; color: var(--text-muted); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="danger-wrap">
+    <div class="danger-card">
+        <div class="danger-icon">⚠</div>
+        <h3>Delete "{{ source.name }}"?</h3>
+        <p>This action cannot be undone. All associated data will be permanently removed.</p>
+        <form method="post" class="d-flex gap-2 justify-content-center mt-3">
+            {% csrf_token %}
+            <a href="{% url 'datasource:list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button class="btn btn-danger">Delete Permanently</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

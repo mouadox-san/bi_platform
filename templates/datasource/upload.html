@@ -1,0 +1,100 @@
+{% extends 'base/base.html' %}
+{% block title %}Upload Data Source{% endblock %}
+{% block extra_head %}
+<style>
+.upload-wrap { max-width: 560px; margin: 0 auto; }
+.step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+.step-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.step-dot.active { background: var(--accent); color: white; }
+.step-dot.inactive { background: var(--bg-secondary); color: var(--text-muted); border: 1px solid var(--border); }
+.step-line { flex: 1; height: 1px; background: var(--border); }
+.step-label { font-size: 0.7rem; font-family: var(--mono); color: var(--text-muted); margin-top: 4px; }
+.file-drop-area {
+    border: 2px dashed var(--border-bright);
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+    background: var(--bg-secondary);
+}
+.file-drop-area:hover { border-color: var(--accent); background: var(--accent-glow); }
+.file-drop-area .drop-icon { font-size: 1.8rem; margin-bottom: 0.5rem; opacity: 0.6; }
+.file-drop-area p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="upload-wrap">
+    <div class="page-header" style="margin-bottom:1.5rem;">
+        <div>
+            <h1 class="page-title">New Data Source</h1>
+            <div class="page-subtitle">Configure and upload your dataset</div>
+        </div>
+        <a href="{% url 'datasource:list' %}" class="btn btn-outline-secondary btn-sm">← Back</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body" style="padding: 1.75rem;">
+            <form method="post" enctype="multipart/form-data" id="uploadForm">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label">Source Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Source Type</label>
+                    {{ form.source_type }}
+                </div>
+                <div id="fileField" class="mb-4">
+                    <label class="form-label">File Upload</label>
+                    <div class="file-drop-area" onclick="document.getElementById('id_file').click()">
+                        <div class="drop-icon">📁</div>
+                        <p>Click to select a CSV or Excel file</p>
+                    </div>
+                    <div style="display:none;">{{ form.file }}</div>
+                    <div id="fileNameDisplay" style="font-size:0.78rem; color:var(--accent-2); margin-top:0.5rem; font-family:var(--mono);"></div>
+                </div>
+                <div id="connectionField" class="mb-4" style="display: none;">
+                    <label class="form-label">Connection String</label>
+                    {{ form.connection_string }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100" style="padding:0.7rem;">Upload and Preview →</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const typeSelect = document.getElementById('id_source_type');
+        const fileField = document.getElementById('fileField');
+        const connField = document.getElementById('connectionField');
+        const fileInput = document.getElementById('id_file');
+        const fileDisplay = document.getElementById('fileNameDisplay');
+        function toggle() {
+            const val = typeSelect.value;
+            fileField.style.display = (val === 'excel' || val === 'csv') ? 'block' : 'none';
+            connField.style.display = (val === 'excel' || val === 'csv') ? 'none' : 'block';
+        }
+        typeSelect.addEventListener('change', toggle);
+        toggle();
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                if (this.files[0]) fileDisplay.textContent = '✓ ' + this.files[0].name;
+            });
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% block title %}Delete Dashboard{% endblock %}
+{% block extra_head %}
+<style>
+.danger-wrap { max-width: 460px; margin: 4rem auto; text-align: center; }
+.danger-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,77,109,0.25);
+    border-radius: 12px;
+    padding: 2rem;
+}
+.danger-card h3 { font-family: var(--mono); font-size: 1rem; margin-bottom: 0.5rem; }
+.danger-card p { font-size: 0.85rem; color: var(--text-muted); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="danger-wrap">
+    <div class="danger-card">
+        <div style="font-size:2.5rem; margin-bottom:1rem; opacity:0.7;">⚠</div>
+        <h3>Delete "{{ dashboard.name }}"?</h3>
+        <p>This will permanently remove the dashboard and all its widgets.</p>
+        <form method="post" class="d-flex gap-2 justify-content-center mt-3">
+            {% csrf_token %}
+            <a href="{% url 'dashboard:list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button class="btn btn-danger">Delete Permanently</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

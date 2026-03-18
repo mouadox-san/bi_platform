@@ -1,0 +1,102 @@
+{% extends 'base/base.html' %}
+{% block title %}Merge Data Sources{% endblock %}
+{% block extra_head %}
+<style>
+.merge-wrap { max-width: 680px; margin: 0 auto; }
+.merge-type-options { display: flex; gap: 1rem; margin-top: 0.5rem; }
+.merge-option input[type="radio"] { display: none; }
+.merge-option label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    flex: 1;
+    justify-content: center;
+}
+.merge-option label .merge-icon { font-size: 1.1rem; }
+.merge-option input:checked + label {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    color: var(--accent);
+}
+.merge-option label:hover { border-color: var(--border-bright); color: var(--text-primary); }
+.source-checklist .list-group-item {
+    background: var(--bg-secondary);
+    border-color: var(--border);
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+}
+.source-checklist .list-group-item:hover { background: var(--bg-card-hover); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="merge-wrap">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Merge Sources</h1>
+            <div class="page-subtitle">Combine datasets by appending or joining</div>
+        </div>
+        <a href="{% url 'datasource:list' %}" class="btn btn-outline-secondary btn-sm">← Back</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body" style="padding:1.75rem;">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label">Select Sources</label>
+                    <div class="list-group source-checklist">
+                        {% for source in sources %}
+                            <label class="list-group-item d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="checkbox" name="selected_sources" value="{{ source.pk }}">
+                                <span style="font-family:var(--mono); font-size:0.85rem;">{{ source.name }}</span>
+                                <span class="source-type-tag ms-auto" style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:2px 8px;">{{ source.get_source_type_display }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Operation</label>
+                    <div class="merge-type-options">
+                        <div class="merge-option">
+                            <input type="radio" name="merge_type" id="typeAppend" value="append" checked>
+                            <label for="typeAppend"><span class="merge-icon">⬇</span> Append (Stack)</label>
+                        </div>
+                        <div class="merge-option">
+                            <input type="radio" name="merge_type" id="typeJoin" value="join">
+                            <label for="typeJoin"><span class="merge-icon">⟺</span> Join (Merge)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4" id="mergeColumnGroup" style="display:none;">
+                    <label class="form-label">Join Column (common key)</label>
+                    <input type="text" name="merge_column" id="merge_column" class="form-control" placeholder="e.g. id, agence">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Output Name</label>
+                    <input type="text" name="new_name" class="form-control" required placeholder="merged_dataset">
+                </div>
+                <button type="submit" class="btn btn-success w-100" style="padding:0.7rem;">Merge Sources →</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const typeJoin = document.getElementById('typeJoin');
+        const mergeColumnGroup = document.getElementById('mergeColumnGroup');
+        const mergeColumnInput = document.getElementById('merge_column');
+        function toggle() {
+            mergeColumnGroup.style.display = typeJoin.checked ? 'block' : 'none';
+            mergeColumnInput.required = typeJoin.checked;
+        }
+        document.getElementsByName('merge_type').forEach(r => r.addEventListener('change', toggle));
+    });
+</script>
+{% endblock %}

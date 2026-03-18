@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+{% block title %}Share Dashboard{% endblock %}
+{% block extra_head %}
+<style>
+.share-wrap { max-width: 560px; margin: 0 auto; }
+.collab-item {
+    display: flex; align-items: center;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    gap: 0.75rem;
+}
+.collab-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(61,127,255,0.3), rgba(0,229,176,0.2));
+    border: 1px solid var(--border-bright);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+    color: var(--accent); flex-shrink: 0;
+}
+.collab-name { font-size: 0.875rem; color: var(--text-primary); flex: 1; }
+.add-user-row {
+    display: flex; gap: 0.75rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 1.25rem;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="share-wrap">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Share Dashboard</h1>
+            <div class="page-subtitle">{{ dashboard.name }}</div>
+        </div>
+        <a href="{% url 'dashboard:list' %}" class="btn btn-outline-secondary btn-sm">← Back</a>
+    </div>
+    <div class="card">
+        <div class="card-header">Collaborators ({{ collaborators|length }})</div>
+        <div class="card-body">
+            {% for colab in collaborators %}
+                <div class="collab-item">
+                    <div class="collab-avatar">{{ colab.username|slice:":1"|upper }}</div>
+                    <span class="collab-name">{{ colab.username }}</span>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ colab.pk }}">
+                        <input type="hidden" name="action" value="remove">
+                        <button class="btn btn-outline-danger btn-sm">Remove</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p style="color:var(--text-muted); font-size:0.8rem; margin:0;">No collaborators yet.</p>
+            {% endfor %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <div class="add-user-row">
+                    <select name="user_id" class="form-select" style="flex:1;">
+                        {% for u in users %}
+                            <option value="{{ u.pk }}">{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

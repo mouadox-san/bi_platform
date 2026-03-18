@@ -1,0 +1,110 @@
+{% extends 'base/base.html' %}
+{% block title %}Add Widget{% endblock %}
+{% block extra_head %}
+<style>
+.widget-form-wrap { max-width: 640px; margin: 0 auto; }
+.chart-type-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+.chart-type-option input[type="radio"] { display: none; }
+.chart-type-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.6rem 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-align: center;
+    transition: all 0.2s;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.chart-type-option label .ct-icon { font-size: 1.3rem; margin-bottom: 0.3rem; }
+.chart-type-option input:checked + label {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    color: var(--accent);
+}
+.chart-type-option label:hover { border-color: var(--border-bright); color: var(--text-primary); }
+.axis-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="widget-form-wrap">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Add Widget</h1>
+            <div class="page-subtitle">Configure a new chart for this dashboard</div>
+        </div>
+        <a href="{% url 'dashboard:list' %}" class="btn btn-outline-secondary btn-sm">← Back</a>
+    </div>
+    <div class="card">
+        <div class="card-body" style="padding:1.75rem;">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label">Widget Title</label>
+                    <input type="text" name="title" class="form-control" required placeholder="e.g. Monthly Revenue">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Chart Type</label>
+                    <div class="chart-type-grid">
+                        {% for c, l in chart_types %}
+                        <div class="chart-type-option">
+                            <input type="radio" name="chart_type" id="ct_{{ c }}" value="{{ c }}" {% if forloop.first %}checked{% endif %}>
+                            <label for="ct_{{ c }}">
+                                <span class="ct-icon">{% if c == 'bar' %}📊{% elif c == 'line' %}📈{% elif c == 'pie' %}🥧{% elif c == 'scatter' %}✦{% else %}⊞{% endif %}</span>
+                                {{ l }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Data Source</label>
+                    <select name="data_source" id="data_source" class="form-select">
+                        {% for s in data_sources %}
+                            <option value="{{ s.pk }}">{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Axis Mapping</label>
+                    <div class="axis-selector">
+                        <div>
+                            <label class="form-label" style="margin-bottom:0.3rem;">X Axis</label>
+                            <select name="x_axis" id="x_axis" class="form-select"></select>
+                        </div>
+                        <div>
+                            <label class="form-label" style="margin-bottom:0.3rem;">Y Axis</label>
+                            <select name="y_axis" id="y_axis" class="form-select"></select>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100" style="padding:0.7rem;">Create Widget →</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    const sourceColumns = {{ source_columns|safe }};
+    const dataSourceSelect = document.getElementById('data_source');
+    function updateCols() {
+        const cols = sourceColumns[dataSourceSelect.value] || [];
+        ['x_axis', 'y_axis'].forEach(id => {
+            const el = document.getElementById(id);
+            el.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join('');
+        });
+    }
+    dataSourceSelect.addEventListener('change', updateCols);
+    updateCols();
+</script>
+{% endblock %}
+

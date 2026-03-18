@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+{% block title %}Update Widget{% endblock %}
+{% block extra_head %}
+<style>
+.widget-form-wrap { max-width: 640px; margin: 0 auto; }
+.axis-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="widget-form-wrap">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Update Widget</h1>
+            <div class="page-subtitle">{{ widget.title }}</div>
+        </div>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">← Back</a>
+    </div>
+    <div class="card">
+        <div class="card-body" style="padding:1.75rem;">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label">Widget Title</label>
+                    <input type="text" name="title" class="form-control" value="{{ widget.title }}" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Chart Type</label>
+                    <select name="chart_type" class="form-select">
+                        {% for c, l in chart_types %}
+                            <option value="{{ c }}" {% if widget.chart_type == c %}selected{% endif %}>{{ l }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Data Source</label>
+                    <select name="data_source" id="data_source" class="form-select">
+                        {% for s in data_sources %}
+                            <option value="{{ s.pk }}" {% if widget.data_source.pk == s.pk %}selected{% endif %}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Axis Mapping</label>
+                    <div class="axis-selector">
+                        <div>
+                            <label class="form-label" style="margin-bottom:0.3rem;">X Axis</label>
+                            <select name="x_axis" id="x_axis" class="form-select"></select>
+                        </div>
+                        <div>
+                            <label class="form-label" style="margin-bottom:0.3rem;">Y Axis</label>
+                            <select name="y_axis" id="y_axis" class="form-select"></select>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-success w-100" style="padding:0.7rem;">Save Changes →</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    const sourceColumns = {{ source_columns|safe }};
+    const dataSourceSelect = document.getElementById('data_source');
+    const curX = "{{ widget.x_axis }}", curY = "{{ widget.y_axis }}";
+    function updateCols() {
+        const cols = sourceColumns[dataSourceSelect.value] || [];
+        [['x_axis', curX], ['y_axis', curY]].forEach(([id, cur]) => {
+            const el = document.getElementById(id);
+            el.innerHTML = cols.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
+        });
+    }
+    dataSourceSelect.addEventListener('change', updateCols);
+    updateCols();
+</script>
+{% endblock %}
+

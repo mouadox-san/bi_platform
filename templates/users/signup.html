@@ -1,0 +1,108 @@
+{% extends 'base/base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block extra_head %}
+<style>
+.auth-wrap {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.auth-header {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+.auth-header .logo-mark {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(61,127,255,0.2), rgba(0,229,176,0.1));
+    border: 1px solid var(--border-bright);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--accent);
+}
+.auth-header h2 {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+.auth-body { padding: 1.75rem 2rem 2rem; }
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+.role-option input[type="radio"] { display: none; }
+.role-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-align: center;
+    transition: all 0.2s;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.role-option label .role-icon { font-size: 1.2rem; margin-bottom: 0.3rem; }
+.role-option input:checked + label {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    color: var(--accent);
+}
+.role-option label:hover { border-color: var(--border-bright); color: var(--text-primary); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="logo-mark">BI</div>
+            <h2>Create account</h2>
+        </div>
+        <div class="auth-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="mb-3 mt-3">
+                    <label class="form-label">Role</label>
+                    <div class="role-grid">
+                        {% for code, label in roles %}
+                        <div class="role-option">
+                            <input type="radio" name="role" id="role_{{ code }}" value="{{ code }}" {% if forloop.first %}checked{% endif %}>
+                            <label for="role_{{ code }}">
+                                <span class="role-icon">{% if code == 'admin' %}⚙{% elif code == 'analyst' %}📊{% else %}👁{% endif %}</span>
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-2" style="padding:0.65rem;">Create Account</button>
+            </form>
+            <p class="text-center mt-3" style="font-size:0.8rem; color:var(--text-muted);">
+                Already have an account? <a href="{% url 'users:login' %}">Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

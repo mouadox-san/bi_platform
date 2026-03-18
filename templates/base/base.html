@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BI Platform — {% block title %}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0d14;
+            --bg-secondary: #0f1320;
+            --bg-card: #131824;
+            --bg-card-hover: #1a2035;
+            --border: #1e2640;
+            --border-bright: #2a3560;
+            --accent: #3d7fff;
+            --accent-glow: rgba(61,127,255,0.15);
+            --accent-2: #00e5b0;
+            --accent-danger: #ff4d6d;
+            --accent-warning: #ffb347;
+            --text-primary: #e8ecf5;
+            --text-secondary: #7a8aaa;
+            --text-muted: #3d4f72;
+            --mono: 'Space Mono', monospace;
+            --sans: 'DM Sans', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--sans);
+            font-weight: 400;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(61,127,255,0.08) 0%, transparent 60%),
+                linear-gradient(180deg, rgba(10,13,20,0) 0%, var(--bg-primary) 100%);
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: rgba(10,13,20,0.85) !important;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar-brand {
+            font-family: var(--mono);
+            font-size: 1rem;
+            color: var(--text-primary) !important;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-brand::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.85); }
+        }
+        .nav-link {
+            font-family: var(--sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary) !important;
+            letter-spacing: 0.03em;
+            padding: 0.4rem 0.85rem !important;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .nav-link:hover { color: var(--text-primary) !important; background: rgba(255,255,255,0.04); }
+        .nav-user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 14px 4px 4px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .nav-user-chip .avatar {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: white;
+            font-family: var(--mono);
+        }
+
+        /* ── MAIN CONTAINER ── */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ── ALERTS ── */
+        .alert {
+            background: var(--bg-card);
+            border: 1px solid var(--border-bright);
+            border-left: 3px solid var(--accent);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-family: var(--sans);
+        }
+        .alert-success { border-left-color: var(--accent-2); }
+        .alert-danger  { border-left-color: var(--accent-danger); }
+        .alert-warning { border-left-color: var(--accent-warning); }
+        .btn-close { filter: invert(1) brightness(0.5); }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            border-color: var(--border-bright);
+        }
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.25rem;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .card-body { padding: 1.25rem; }
+
+        /* ── BUTTONS ── */
+        .btn {
+            font-family: var(--sans);
+            font-size: 0.835rem;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 0.5rem 1.1rem;
+            transition: all 0.2s;
+            letter-spacing: 0.01em;
+        }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5591ff;
+            border-color: #5591ff;
+            box-shadow: 0 0 16px rgba(61,127,255,0.35);
+        }
+        .btn-success {
+            background: var(--accent-2);
+            border-color: var(--accent-2);
+            color: #0a0d14;
+            font-weight: 600;
+        }
+        .btn-success:hover {
+            background: #00ffca;
+            border-color: #00ffca;
+            color: #0a0d14;
+            box-shadow: 0 0 16px rgba(0,229,176,0.3);
+        }
+        .btn-outline-primary {
+            border-color: var(--border-bright);
+            color: var(--accent);
+            background: transparent;
+        }
+        .btn-outline-primary:hover {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .btn-outline-secondary {
+            border-color: var(--border);
+            color: var(--text-secondary);
+            background: transparent;
+        }
+        .btn-outline-secondary:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: var(--border-bright);
+            color: var(--text-primary);
+        }
+        .btn-outline-danger {
+            border-color: transparent;
+            color: var(--accent-danger);
+            background: transparent;
+        }
+        .btn-outline-danger:hover {
+            background: rgba(255,77,109,0.1);
+            border-color: var(--accent-danger);
+            color: var(--accent-danger);
+        }
+        .btn-outline-info {
+            border-color: var(--border-bright);
+            color: var(--accent-2);
+            background: transparent;
+        }
+        .btn-outline-info:hover {
+            background: rgba(0,229,176,0.08);
+            border-color: var(--accent-2);
+            color: var(--accent-2);
+        }
+        .btn-outline-dark {
+            border-color: var(--border);
+            color: var(--text-secondary);
+            background: transparent;
+        }
+        .btn-outline-dark:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--border-bright);
+            color: var(--text-primary);
+        }
+        .btn-danger {
+            background: var(--accent-danger);
+            border-color: var(--accent-danger);
+        }
+        .btn-secondary {
+            background: var(--bg-card-hover);
+            border-color: var(--border);
+            color: var(--text-secondary);
+        }
+        .btn-secondary:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+        .btn-sm {
+            font-size: 0.775rem;
+            padding: 0.3rem 0.75rem;
+        }
+        .btn-link {
+            color: var(--accent);
+            text-decoration: none;
+            padding: 0.25rem 0.5rem;
+        }
+        .btn-link:hover { color: #5591ff; }
+        .btn-link.text-danger { color: var(--accent-danger) !important; }
+
+        /* ── FORMS ── */
+        .form-label {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+        .form-control, .form-select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-family: var(--sans);
+            font-size: 0.875rem;
+            padding: 0.6rem 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            background: var(--bg-secondary);
+            border-color: var(--accent);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(61,127,255,0.12);
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-select option { background: var(--bg-secondary); }
+
+        /* ── BADGES ── */
+        .badge {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.06em;
+            font-weight: 400;
+            padding: 0.35em 0.7em;
+            border-radius: 4px;
+        }
+        .badge.bg-success {
+            background: rgba(0,229,176,0.15) !important;
+            color: var(--accent-2);
+            border: 1px solid rgba(0,229,176,0.3);
+        }
+        .badge.bg-info {
+            background: rgba(61,127,255,0.15) !important;
+            color: var(--accent);
+            border: 1px solid rgba(61,127,255,0.3);
+        }
+
+        /* ── TABLES ── */
+        .table {
+            color: var(--text-primary);
+            font-size: 0.85rem;
+        }
+        .table thead th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-color: var(--border);
+            padding: 0.75rem 1rem;
+        }
+        .table tbody td {
+            border-color: var(--border);
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+        }
+        .table tbody tr:hover td { background: var(--bg-card-hover); }
+        .table-responsive { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+
+        /* ── LIST GROUP ── */
+        .list-group-item {
+            background: var(--bg-card);
+            border-color: var(--border);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+        .list-group-item:hover { background: var(--bg-card-hover); }
+        .form-check-input {
+            background-color: var(--bg-secondary);
+            border-color: var(--border-bright);
+        }
+        .form-check-input:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* ── PAGE HEADERS ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .page-title {
+            font-family: var(--mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+        .page-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--mono);
+            margin-top: 2px;
+        }
+
+        /* ── SECTION LABEL ── */
+        .section-label {
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        /* ── MISC UTILITY ── */
+        strong { color: var(--text-primary); font-weight: 600; }
+        hr { border-color: var(--border); }
+        a { color: var(--accent); }
+        a:hover { color: #5591ff; }
+        .text-muted { color: var(--text-secondary) !important; }
+        .border-bottom { border-color: var(--border) !important; }
+
+        /* ── PRINT ── */
+        @media print {
+            body { background: white; color: black; }
+            .d-print-none { display: none !important; }
+            .navbar { display: none; }
+        }
+
+        /* ── FADE IN ── */
+        .fade-in {
+            animation: fadeInUp 0.4s ease both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/">BI_PLATFORM</a>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto gap-1 ms-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'datasource:list' %}">Data Sources</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard:list' %}">Dashboards</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <div class="nav-user-chip">
+                                <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
+                                {{ user.username }}
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'users:login' %}">Login</a></li>
+                        <li class="nav-item"><a class="btn btn-primary btn-sm" href="{% url 'users:signup' %}">Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container fade-in">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{% extends 'base/base.html' %}
+{% block title %}Data Sources{% endblock %}
+{% block extra_head %}
+<style>
+.source-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+.source-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.source-card:hover { border-color: var(--border-bright); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.source-card:hover::before { opacity: 1; }
+.source-type-tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+}
+.source-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0.6rem 0 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.source-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: var(--mono);
+}
+.source-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+}
+.empty-state .empty-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+}
+.empty-state p { font-size: 0.875rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Data Sources</h1>
+        <div class="page-subtitle">{{ sources|length }} source{% if sources|length != 1 %}s{% endif %} available</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'datasource:merge' %}" class="btn btn-outline-info">Merge Sources</a>
+        <a href="{% url 'datasource:upload' %}" class="btn btn-primary">+ New Source</a>
+    </div>
+</div>
+<div class="row g-3">
+    {% for source in sources %}
+        <div class="col-md-4 col-sm-6">
+            <div class="source-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="source-type-tag">{{ source.get_source_type_display }}</span>
+                    {% if source.uploaded_by == user %}
+                        <span class="badge bg-success">Owner</span>
+                    {% else %}
+                        <span class="badge bg-info">Shared</span>
+                    {% endif %}
+                </div>
+                <div class="source-name">{{ source.name }}</div>
+                <div class="source-date">{{ source.created_at|date:"M d, Y" }}</div>
+                <div class="source-actions">
+                    <a href="{% url 'datasource:preview' source.pk %}" class="btn btn-outline-primary btn-sm">Preview</a>
+                    <a href="{% url 'reports:pdf_report' source.pk %}" class="btn btn-outline-info btn-sm">PDF</a>
+                    {% if source.uploaded_by == user %}
+                        <a href="{% url 'datasource:share' source.pk %}" class="btn btn-outline-secondary btn-sm">Share</a>
+                        <a href="{% url 'datasource:delete' source.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="empty-state">
+                <div class="empty-icon">📂</div>
+                <p>No data sources yet. Upload your first dataset to begin.</p>
+                <a href="{% url 'datasource:upload' %}" class="btn btn-primary mt-2">Upload Data</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

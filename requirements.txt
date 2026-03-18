@@ -1,0 +1,12 @@
+django>=5.0
+pandas
+sqlalchemy
+psycopg2-binary
+django-extensions
+plotly
+reportlab
+requests
+numpy
+openpyxl
+celery
+redis

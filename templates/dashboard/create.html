@@ -1,0 +1,26 @@
+{% extends 'base/base.html' %}
+{% block title %}Create Dashboard{% endblock %}
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">New Dashboard</h1>
+            <div class="page-subtitle">Give your workspace a name</div>
+        </div>
+        <a href="{% url 'dashboard:list' %}" class="btn btn-outline-secondary btn-sm">← Back</a>
+    </div>
+    <div class="card">
+        <div class="card-body" style="padding:1.75rem;">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label">Dashboard Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="e.g. Q3 Sales Overview">
+                </div>
+                <button class="btn btn-success w-100" style="padding:0.7rem;">Create Dashboard →</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

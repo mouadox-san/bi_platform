@@ -1,0 +1,91 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ dashboard.name }}{% endblock %}
+{% block extra_head %}
+<style>
+.dash-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+.dash-title-block h2 {
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    margin: 0;
+    color: var(--text-primary);
+}
+.dash-title-block .dash-meta { font-size: 0.75rem; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+.widget-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    height: 100%;
+}
+.widget-card:hover { border-color: var(--border-bright); }
+.widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-secondary);
+}
+.widget-title {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.widget-controls { display: flex; gap: 0.25rem; }
+.widget-body { padding: 0.5rem; }
+@media print {
+    .dash-toolbar .d-print-none { display: none !important; }
+    .widget-controls { display: none !important; }
+    body { background: white; }
+    .widget-card { border: 1px solid #ddd; break-inside: avoid; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="dash-toolbar">
+    <div class="dash-title-block">
+        <h2>{{ dashboard.name }}</h2>
+        <div class="dash-meta">{{ widgets|length }} widget{% if widgets|length != 1 %}s{% endif %}</div>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">Print</button>
+        <a href="{% url 'dashboard:add_widget' dashboard.pk %}" class="btn btn-primary btn-sm">+ Add Widget</a>
+    </div>
+</div>
+
+{% if widgets %}
+<div class="row g-4">
+    {% for widget_data in widgets %}
+        <div class="col-md-6">
+            <div class="widget-card">
+                <div class="widget-header">
+                    <span class="widget-title">{{ widget_data.widget.title }}</span>
+                    <div class="widget-controls d-print-none">
+                        <a href="{% url 'dashboard:update_widget' widget_data.widget.pk %}" class="btn btn-link btn-sm">Edit</a>
+                        <a href="{% url 'dashboard:delete_widget' widget_data.widget.pk %}" class="btn btn-link btn-sm text-danger">✕</a>
+                    </div>
+                </div>
+                <div class="widget-body">{{ widget_data.chart_html|safe }}</div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:4rem 2rem; color:var(--text-muted);">
+    <div style="font-size:2.5rem; margin-bottom:1rem; opacity:0.4;">📈</div>
+    <p style="font-size:0.875rem;">This dashboard is empty. Add your first widget.</p>
+    <a href="{% url 'dashboard:add_widget' dashboard.pk %}" class="btn btn-primary mt-2">Add Widget</a>
+</div>
+{% endif %}
+{% endblock %}
+
